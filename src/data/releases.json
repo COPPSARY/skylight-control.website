@@ -1,0 +1,14 @@
+[
+  {
+    "tag": "v0.2.0",
+    "name": "Skylight Control 0.2.0",
+    "date": "2026-12-25T08:50:20Z",
+    "url": "https://github.com/COPPSARY/skylight-control/releases/tag/v0.2.0",
+    "body": "**Armourless is now Skylight Control.** It was written again as a small native program. It works on its own, and as a plugin of Skylight.\n\n- A new black glass panel, with fan curves, keyboard light, devices and updates beside it.\n- About 23 MB of memory with the panel open. It was about 110 MB before.\n- A new installer that needs no administrator rights and nothing else, not even Skylight.\n- It can show a card in Skylight, in a version of Skylight that has plugins.\n\n**If you have Armourless,** choose Update in its panel (0.1.1 or later), or open the setup below. It replaces Armourless and keeps your settings.\n\n**Before you install**\n- This version is for Windows 11, and Windows 10 from version 2004, on 64-bit Intel and AMD processors. Linux is being built. There is no version for macOS.\n- Fans, graphics mode, charge limit and keyboard light work on ASUS ROG and TUF laptops for now. Other makers are being built.\n- The setup is not signed for Windows, so SmartScreen may warn you. Compare the checksum, then choose More info and Run anyway.\n- The controls were confirmed by hand on a ROG Zephyrus M16 GU604VI with 0.1.2. The rewritten program reads that laptop correctly, but not every change it makes has been tried on it again. If something is off, please [report it](https://github.com/COPPSARY/skylight-control/issues).\n\nSHA-256 of `SkylightControlSetup.exe`:\n`aa35781a6db164e3716ef8e48b5ca6b70421620b62192249f0660b5b1ea63c7c`\n",
+    "file": {
+      "name": "SkylightControlSetup.exe",
+      "size": 2068848,
+      "sha256": "aa35781a6db164e3716ef8e48b5ca6b70421620b62192249f0660b5b1ea63c7c"
+    }
+  }
+]
