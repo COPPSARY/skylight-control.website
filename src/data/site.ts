@@ -21,10 +21,14 @@ export const TESTED = 'ROG Zephyrus M16 (GU604VI)';
 
 /** The app at the top of the screen that this one works with. */
 export const SKYLIGHT = 'https://coppsary.github.io/skylight.website/';
-/** The first version of Skylight that takes plugins and alerts. Set it when that
- *  version is out, such as '0.9.0'. Until then the site says "the next Skylight". */
-export const SKYLIGHT_SINCE = '';
-export const NEEDED = SKYLIGHT_SINCE ? `Skylight ${SKYLIGHT_SINCE} or newer` : 'the next version of Skylight';
+/** The first version of Skylight that takes the card. */
+export const NEEDED = 'Skylight 0.8.6 or newer';
+/** The first versions of both apps that show messages in the island, such as '0.9.0'.
+ *  Fill both in when they are out. Until then the site says that they are still to come. */
+export const MESSAGES = { skylight: '', control: '' };
+export const MESSAGES_NEED = MESSAGES.skylight && MESSAGES.control
+  ? `Messages in the island need Skylight ${MESSAGES.skylight} and Skylight Control ${MESSAGES.control}, or newer.`
+  : 'Messages in the island come with the next versions of both apps.';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 /** Address of a page on this site: path('/features/'). */

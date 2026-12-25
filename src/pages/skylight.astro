@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Closing from '../components/Closing.astro';
 import Together from '../components/Together.astro';
-import { NEEDED, SKYLIGHT, SKYLIGHT_SINCE, path } from '../data/site';
+import { MESSAGES_NEED, NEEDED, SKYLIGHT, path } from '../data/site';
 const rows = [
   ['A key press', 'Its own pill at the top of the screen', 'A message in the island'],
   ['Plugging in the charger', 'A pill with the new mode', 'One message: the charge, and the mode it switched to'],
@@ -33,7 +33,7 @@ const rows = [
     <section>
       <h2>Bring them together</h2>
       <ol class="three">
-        <li><h3>Have both</h3><p>{SKYLIGHT_SINCE ? `You need ${NEEDED}.` : 'You need the next version of Skylight. The one you can download today does not take cards or messages from other apps yet. The messages also need the next version of Skylight Control.'}</p></li>
+        <li><h3>Have both</h3><p>The card needs {NEEDED}. {MESSAGES_NEED}</p></li>
         <li><h3>Turn it on here</h3><p>In Skylight Control, open Details, then Settings, and turn on Show in Skylight.</p></li>
         <li><h3>Allow it there</h3><p>In the settings of Skylight, under Plugins, switch Skylight Control on. Its card is then one swipe away.</p></li>
       </ol>

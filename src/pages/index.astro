@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Panel from '../components/Panel.astro';
 import Together from '../components/Together.astro';
-import { FILE, MEMORY, NEEDED, REPO, TESTED, VERSION, path } from '../data/site';
+import { FILE, MEMORY, MESSAGES_NEED, NEEDED, REPO, TESTED, VERSION, path } from '../data/site';
 import '../styles/panel.css';
 import '../styles/home.css';
 
@@ -129,7 +129,7 @@ const makers = [
       <h2>Better together.</h2>
       <div class="tell">
         <p>Press a key and a short message says what happened. Alone, it is Control’s own pill. With <a href="https://coppsary.github.io/skylight.website/">Skylight</a> open, the island takes it in, so there is one message in one place.</p>
-        <p class="fine">Needs {NEEDED}. <a href={path('/skylight/')}>How the two work together</a></p>
+        <p class="fine">The card needs {NEEDED}. {MESSAGES_NEED} <a href={path('/skylight/')}>How the two work together</a></p>
       </div>
     </div>
   </section>
