@@ -1,0 +1,57 @@
+---
+/** A working copy of the app's panel. Sizes are those of crates/app/src/view/panel.rs. */
+import Icon from './Icon.astro';
+import type { IconName } from './icons';
+
+const rows: { id: string; name: string; icon: IconName; note?: string; now: string; all: { id: string; name: string; icon?: IconName }[] }[] = [
+  { id: 'mode', name: 'Mode', icon: 'fan', note: 'Plugged in', now: 'balanced', all: [
+    { id: 'silent', name: 'Silent', icon: 'moon' }, { id: 'balanced', name: 'Balanced', icon: 'balance' }, { id: 'turbo', name: 'Turbo', icon: 'bolt' }] },
+  { id: 'gpu', name: 'Graphics', icon: 'card', now: 'standard', all: [
+    { id: 'eco', name: 'Eco', icon: 'leaf' }, { id: 'standard', name: 'Standard', icon: 'layers' }, { id: 'ultimate', name: 'Ultimate', icon: 'rocket' }] },
+  { id: 'hz', name: 'Screen', icon: 'screen', now: '240', all: [{ id: '60', name: '60 Hz' }, { id: '240', name: '240 Hz' }] },
+  { id: 'limit', name: 'Charge limit', icon: 'battery', now: '80', all: [{ id: '60', name: '60%' }, { id: '80', name: '80%' }, { id: '100', name: '100%' }] },
+  { id: 'keys', name: 'Keyboard', icon: 'keyboard', now: 'mid', all: [{ id: 'off', name: 'Off' }, { id: 'low', name: 'Low' }, { id: 'mid', name: 'Mid' }, { id: 'high', name: 'High' }] },
+];
+---
+<section id="panel" aria-label="The panel of Skylight Control, a working copy" data-spot="">
+  <div class="glass">
+    <div class="top">
+      <Icon name="mark" size={20} /><strong>Skylight Control</strong>
+      <button type="button" class="round" id="panel-close" aria-label="Close the panel"><Icon name="cross" size={14} /></button>
+    </div>
+    <dl class="stats" aria-label="Readings, as an example">
+      <div><dd id="cpu">54°</dd><dt>Processor</dt></div>
+      <div><dd id="gpu">47°</dd><dt>Graphics</dt></div>
+      <div><dd id="rpm">2300</dd><dt>Fans, rpm</dt></div>
+      <div><dd id="ac">AC</dd><dt>Power</dt></div>
+    </dl>
+    {rows.map((r) => (
+      <div class="prow" data-row={r.id}>
+        <div class="line">
+          <Icon name={r.icon} size={17} /><span id={`row-${r.id}`}>{r.name}</span>
+          {r.id === 'hz' && <label class="note">Overdrive <input type="checkbox" role="switch" id="overdrive" checked /></label>}
+          {r.id === 'limit' && <span class="note"><i class="cell" aria-hidden="true"><b></b></i><span id="charge">78% · holding</span></span>}
+          {r.id === 'keys' && <span class="note"><span id="effect">Static</span><i class="dot" aria-hidden="true"></i></span>}
+          {r.note && <span class="note">{r.note}</span>}
+        </div>
+        <div class="seg" role="radiogroup" aria-labelledby={`row-${r.id}`} style={`--n:${r.all.length}`}>
+          <i class="thumb" aria-hidden="true"></i>
+          {r.all.map((c) => (
+            <button type="button" role="radio" data-to={c.id} aria-checked={c.id === r.now ? 'true' : 'false'} tabindex={c.id === r.now ? 0 : -1}>
+              {c.icon && <Icon name={c.icon} size={15} />}{c.name}
+            </button>
+          ))}
+        </div>
+      </div>
+    ))}
+    <p class="foot">ROG Zephyrus M16</p>
+    <div class="sheet" role="alertdialog" aria-modal="false" aria-labelledby="ask-title" aria-describedby="ask-text" hidden>
+      <div>
+        <strong id="ask-title"></strong>
+        <p id="ask-text"></p>
+        <div class="answers"><button type="button" id="ask-no">Cancel</button><button type="button" id="ask-yes"></button></div>
+      </div>
+    </div>
+  </div>
+</section>
+<button type="button" id="tray" aria-label="Open the panel" hidden><Icon name="mark" size={22} /></button>

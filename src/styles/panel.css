@@ -1,0 +1,74 @@
+/* The panel, in the sizes of the app. */
+#panel {
+  --in: 0; --zoom: 0.82; --fit: 1;
+  position: fixed; z-index: 30; right: clamp(16px, 2.4vw, 40px); bottom: clamp(16px, 2.6vh, 32px);
+  width: 364px; color: #fff; font-size: 13.5px; line-height: 1.3;
+  opacity: var(--in); transform: scale(calc(var(--zoom) * var(--fit))); transform-origin: 100% 100%;
+  filter: blur(calc((1 - var(--in)) * 10px)); visibility: hidden;
+}
+#panel .glass {
+  position: relative; padding: 0 16px 14px; border-radius: 42px; overflow: hidden;
+  background: linear-gradient(170deg, rgb(255 255 255 / 0.05), transparent 30%), rgb(6 8 11 / 0.74);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.2), 0 14px 40px rgb(0 0 0 / 0.36);
+  backdrop-filter: blur(26px) saturate(155%);
+}
+#panel .top { display: flex; align-items: center; gap: 10px; height: 60px; }
+#panel .top strong { font-size: 16px; font-weight: 680; letter-spacing: -0.01em; }
+#panel button, #tray { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+#panel .round { display: grid; place-items: center; width: 30px; height: 30px; margin-left: auto; padding: 0; border-radius: 50%; background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13); transition: scale 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
+#panel .round:active { scale: 0.9; }
+#panel :focus-visible { outline: 2px solid #7ff0dc; outline-offset: 2px; border-radius: 18px; }
+#panel .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; height: 50px; text-align: center; }
+#panel .stats > div { display: grid; align-content: start; }
+#panel dd { margin: 0; font-size: 20px; font-weight: 640; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.2; }
+#panel dt { color: rgb(255 255 255 / 0.62); font-size: 11.5px; }
+#panel .prow { padding-top: 10px; transition: opacity 0.3s; }
+#panel .line { display: flex; align-items: center; gap: 8px; height: 28px; font-weight: 580; }
+#panel .note { display: flex; align-items: center; gap: 8px; margin-left: auto; color: rgb(255 255 255 / 0.62); font-size: 12px; font-weight: 460; }
+#panel[data-spot]:not([data-spot='']) .prow { opacity: 0.42; }
+#panel[data-spot='mode'] [data-row='mode'], #panel[data-spot='gpu'] [data-row='gpu'], #panel[data-spot='hz'] [data-row='hz'],
+#panel[data-spot='limit'] [data-row='limit'], #panel[data-spot='keys'] [data-row='keys'], #panel .prow:is(:hover, :focus-within) { opacity: 1 !important; }
+.seg { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); height: 34px; border-radius: 17px; background: rgb(255 255 255 / 0.1); touch-action: pan-y; user-select: none; }
+.seg button { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0; opacity: 0.66; font-weight: 560 !important; transition: opacity 0.2s; }
+.seg button[aria-checked='true'] { opacity: 1; font-weight: 620 !important; }
+.seg button:hover { opacity: 1; }
+.seg .thumb { --lift: 0; position: absolute; left: 0; top: 2px; bottom: 2px; width: calc(100% / var(--n)); }
+.seg .thumb::before { content: ''; position: absolute; inset: 0 2.5px; border-radius: 15px; background: rgb(255 255 255 / calc(0.24 - 0.13 * var(--lift))); box-shadow: inset 0 0 0 1px rgb(255 255 255 / calc(0.18 + 0.3 * var(--lift))), 0 calc(3px * var(--lift)) calc(9px * var(--lift)) rgb(0 0 0 / 0.4); }
+#overdrive { appearance: none; position: relative; width: 44px; height: 24px; margin: 0; border-radius: 12px; background: rgb(255 255 255 / 0.2); cursor: pointer; transition: background 0.25s; }
+#overdrive::before { content: ''; position: absolute; top: 2px; left: 2px; width: 26px; height: 20px; border-radius: 10px; background: #fff; transition: translate 0.38s cubic-bezier(0.2, 1.4, 0.4, 1); }
+#overdrive:checked { background: #30d158; }
+#overdrive:checked::before { translate: 14px 0; }
+#panel .cell { display: block; width: 23px; height: 11px; border-radius: 3.5px; background: rgb(255 255 255 / 0.25); overflow: hidden; }
+#panel .cell b { display: block; height: 100%; background: #30d158; }
+#panel .dot { width: 19px; height: 19px; border: 2px solid #fff; border-radius: 50%; background: var(--key, #32ade6); }
+#panel .foot { margin: 14px 0 0; color: rgb(255 255 255 / 0.62); font-size: 12px; text-align: center; }
+#panel .sheet { position: absolute; inset: 0; z-index: 3; display: grid; align-items: end; padding: 12px; background: rgb(2 4 6 / 0.5); animation: sheet-in 0.32s; }
+#panel .sheet[hidden] { display: none; }
+#panel .sheet > div { padding: 20px; border-radius: 30px; background: rgb(24 28 32 / 0.94); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); animation: sheet-up 0.42s cubic-bezier(0.2, 1.25, 0.4, 1); }
+#panel .sheet strong { font-size: 16px; font-weight: 660; }
+#panel .sheet p { margin-top: 8px; color: rgb(255 255 255 / 0.76); line-height: 1.42; }
+#panel .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+#panel .answers button { height: 38px; border-radius: 19px; background: rgb(255 255 255 / 0.13); font-weight: 600; transition: scale 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
+#panel .answers button:active { scale: 0.96; }
+#panel .answers #ask-yes { background: #fff; color: #06080b; }
+@keyframes sheet-in { from { opacity: 0; } }
+@keyframes sheet-up { from { opacity: 0; translate: 0 30px; scale: 0.94; } }
+#tray { position: fixed; z-index: 30; right: clamp(16px, 2.4vw, 40px); bottom: clamp(16px, 2.6vh, 32px); display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border-radius: 50%; color: #fff; background: rgb(6 8 11 / 0.74); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), 0 8px 22px rgb(0 0 0 / 0.3); backdrop-filter: blur(22px); }
+#tray[hidden] { display: none; }
+#tray:hover { background: rgb(30 36 42 / 0.8); }
+
+/* On a phone only the row that is talked about is there, and the whole question. */
+@media (max-width: 960px) {
+  #panel { left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: auto; max-width: 460px; margin: auto; transform-origin: 50% 100%; }
+  #panel .glass { padding: 0 14px 14px; border-radius: 32px; }
+  #panel :is(.top, .stats, .foot) { display: none; }
+  #panel .prow { display: none; opacity: 1 !important; }
+  #panel[data-spot='mode'] [data-row='mode'], #panel[data-spot='gpu'] [data-row='gpu'], #panel[data-spot='limit'] [data-row='limit'], #panel[data-spot='keys'] [data-row='keys'] { display: block; }
+  /* Nothing to talk about, nothing to show. */
+  #panel:not([data-spot]), #panel[data-spot=''] { display: none; }
+  .seg { height: 44px; border-radius: 22px; }
+  .seg .thumb::before { border-radius: 20px; }
+  #panel .sheet { position: static; padding: 14px 0 0; background: none; }
+  #panel .sheet > div { padding: 18px; border-radius: 24px; }
+  #tray { display: none; }
+}
