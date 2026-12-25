@@ -1,0 +1,33 @@
+---
+import { ISSUES, LICENSE, MORE, PAGES, REPO, SPONSOR, VERSION, path } from '../data/site';
+---
+<footer class="end">
+  <div class="cols">
+    <div>
+      <h2>Skylight Control {VERSION}</h2>
+      <p class="fine">One small panel for your laptop.<br />Free and open source.</p>
+    </div>
+    <nav aria-label="All pages">
+      <h2>Pages</h2>
+      <ul>{PAGES.slice(1).map((p) => <li><a href={path(p.to)}>{p.name}</a></li>)}</ul>
+    </nav>
+    <nav aria-label="More about Skylight Control">
+      <h2>About</h2>
+      <ul>
+        <li><a href={path('/safety/')}>Safety</a></li>
+        <li><a href={path('/lightweight/')}>Memory and size</a></li>
+        <li><a href={path('/changelog/')}>Changelog</a></li>
+        <li><a href={path('/privacy/')}>Privacy</a></li>
+        <li><a href={REPO}>Source on GitHub</a></li>
+        <li><a href={LICENSE}>License</a></li>
+        <li><a href={ISSUES}>Report a problem</a></li>
+        <li><a href={SPONSOR}>Sponsor</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="More from COPPSARY">
+      <h2>More from COPPSARY</h2>
+      <ul>{MORE.map((m) => <li><a href={m.to}>{m.name}<small>{m.note}</small></a></li>)}</ul>
+    </nav>
+  </div>
+  <p class="legal fine">Skylight Control is made by COPPSARY and is not affiliated with the makers of the laptops and accessories it works with. Their names belong to them and only say what the app works with.</p>
+</footer>

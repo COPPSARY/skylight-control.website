@@ -1,0 +1,156 @@
+@import './bar.css';
+
+:root {
+  --ink: #fff;
+  --soft: #cfeae6;
+  --paper: #03282a;
+  --line: rgb(255 255 255 / 0.24);
+  --veil: rgb(0 18 20 / 0.42);
+  --side: clamp(20px, 5vw, 88px);
+  /* The two panes of the logo: a wide curve, a tight corner, a round one. */
+  --pane: clamp(36px, 6vw, 84px) 8px clamp(20px, 3vw, 40px) 8px;
+  --pane-flip: 8px clamp(20px, 3vw, 40px) 8px clamp(36px, 6vw, 84px);
+  --mono: 'Cascadia Code', 'Cascadia Mono', Consolas, ui-monospace, Menlo, monospace;
+  --spring: cubic-bezier(0.2, 1.6, 0.4, 1);
+  color-scheme: dark;
+}
+:root[data-ink='dark'] {
+  --ink: #012a2c;
+  --soft: #0a4a4b;
+  --paper: #fff;
+  --line: rgb(1 42 44 / 0.24);
+  --veil: rgb(255 255 255 / 0.42);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 110px; scrollbar-width: none; }
+/* The wind goes from edge to edge. The page still scrolls. Older Safari needs this one. */
+html::-webkit-scrollbar { display: none; }
+body {
+  margin: 0;
+  min-height: 100svh;
+  font: 450 18px/1.55 Inter, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  font-optical-sizing: auto;
+  color: var(--ink);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+#wind { position: fixed; inset: 0; z-index: -1; height: 100lvh; view-transition-name: wind; }
+#wind canvas { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.8s; }
+#wind canvas.on { opacity: 1; }
+
+h1, h2, h3 { margin: 0; font-weight: 640; letter-spacing: -0.045em; line-height: 0.98; text-wrap: balance; }
+h1 { font-size: clamp(48px, 10vw, 156px); }
+h2 { font-size: clamp(40px, 6.6vw, 104px); }
+h3 { font-size: 24px; letter-spacing: -0.025em; line-height: 1.2; }
+p { margin: 0; text-wrap: pretty; color: var(--soft); }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+code, kbd, pre { font-family: var(--mono); font-size: 0.9em; }
+code { overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+main:focus { outline: none; }
+::selection { background: var(--ink); color: var(--paper); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 60; left: 12px; top: -80px; padding: 10px 18px; background: var(--ink); color: var(--paper); border-radius: 12px; }
+.skip:focus { top: 12px; }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 54px; padding: 0 28px;
+  border: 0; border-radius: 27px;
+  background: var(--ink); color: var(--paper);
+  font: inherit; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; cursor: pointer;
+  transition: scale 0.35s var(--spring);
+}
+.button:hover { scale: 1.04; }
+.button:active { scale: 0.96; }
+.button.quiet { background: var(--veil); color: var(--ink); backdrop-filter: blur(14px) saturate(140%); box-shadow: inset 0 0 0 1.5px var(--line); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.fine { font-size: 15px; }
+
+/* Pages other than home */
+.inner { padding: clamp(180px, 34vh, 360px) var(--side) 140px; }
+.inner > header { max-width: 1180px; margin-bottom: clamp(56px, 9vw, 130px); }
+.inner > header p { max-width: 34em; margin-top: 28px; font-size: clamp(18px, 1.7vw, 23px); line-height: 1.45; }
+.inner > section { margin-top: clamp(80px, 11vw, 170px); }
+.inner > section > h2 { margin-bottom: clamp(28px, 4vw, 56px); font-size: clamp(34px, 4.6vw, 68px); }
+.prose { max-width: 40em; }
+.prose > * + * { margin-top: 1em; }
+.prose h3 { margin-top: 2em; }
+.prose ul, .prose ol { padding-left: 1.2em; color: var(--soft); }
+.prose li + li { margin-top: 0.4em; }
+.lead { max-width: 40em; margin-bottom: 40px; font-size: clamp(18px, 1.5vw, 21px); }
+
+/* Facts: what on the left, how on the right. */
+.facts { margin: 28px 0 0; border-top: 1px solid var(--line); }
+.facts > div { display: flex; justify-content: space-between; gap: 24px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+.facts dt { color: var(--soft); }
+.facts dd { margin: 0; text-align: right; font-weight: 560; }
+
+/* A few things side by side, each under a line. */
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(24px, 4vw, 64px); margin: 0; padding: 0; list-style: none; }
+.three > * { padding-top: 22px; border-top: 1px solid var(--line); }
+.three p { margin-top: 12px; }
+.three code { display: block; margin-top: 12px; color: var(--ink); }
+
+/* What works where: a table, and on phones one small list for each row, so
+   nothing is out of sight. */
+.compare { width: 100%; border-collapse: collapse; font-size: clamp(16px, 1.4vw, 20px); line-height: 1.35; }
+.compare :is(th, td) { padding: 18px 24px 18px 0; text-align: left; vertical-align: top; }
+.compare thead th { font-size: clamp(17px, 1.6vw, 23px); font-weight: 640; letter-spacing: -0.02em; }
+.compare tbody tr { border-top: 1px solid var(--line); }
+.compare tbody th { font-weight: 600; }
+.compare td { color: var(--soft); }
+@media (max-width: 860px) {
+  .three { grid-template-columns: minmax(0, 1fr); }
+  .compare thead { display: none; }
+  .compare, .compare :is(tbody, tr, th, td) { display: block; width: auto; }
+  .compare tbody tr { padding: 18px 0; }
+  .compare tbody th { padding: 0 0 8px; font-size: 21px; }
+  .compare td { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 12px; padding: 4px 0; }
+  .compare td::before { content: attr(data-of); color: var(--ink); }
+}
+
+/* Questions that open. */
+.asks { border-top: 1px solid var(--line); }
+.asks details { border-bottom: 1px solid var(--line); }
+.asks summary { display: flex; justify-content: space-between; gap: 24px; padding: 22px 0; font-size: clamp(19px, 1.6vw, 23px); font-weight: 580; letter-spacing: -0.02em; line-height: 1.3; cursor: pointer; list-style: none; }
+.asks summary::-webkit-details-marker { display: none; }
+.asks summary::after { content: '+'; flex: none; font-weight: 400; transition: rotate 0.35s var(--spring); }
+.asks details[open] summary::after { rotate: 45deg; }
+.asks details > :not(summary) { max-width: 44em; padding-bottom: 26px; }
+
+/* A line to copy, with its button. */
+.command { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 8px 8px 24px; border-radius: 28px 8px 28px 8px; background: #011517; color: #fff; }
+.command code { overflow-wrap: anywhere; }
+.command .button { flex: none; min-height: 44px; padding: 0 20px; background: #fff; color: #03282a; font-size: 16px; }
+.command + .command { margin-top: 10px; }
+
+.shot { display: block; width: auto; max-width: 100%; height: auto; border-radius: var(--pane); }
+
+footer.end { padding: 60px var(--side) 48px; border-top: 1px solid var(--line); }
+footer.end .cols { display: grid; grid-template-columns: 2fr 1fr 1fr 1.4fr; gap: 40px; }
+footer.end ul { list-style: none; margin: 0; padding: 0; }
+footer.end h2 { font-size: 15px; letter-spacing: 0; line-height: 1.6; margin-bottom: 6px; }
+footer.end a { display: inline-block; padding: 4px 0; text-decoration: none; }
+footer.end a:hover { text-decoration: underline; }
+footer.end small { display: block; color: var(--soft); font-size: 14px; line-height: 1.4; }
+footer.end .legal { margin-top: 44px; max-width: 74em; }
+@media (max-width: 860px) { footer.end .cols { grid-template-columns: 1fr 1fr; } }
+
+/* Changing pages: words slide a little, while wind and pill carry on. */
+::view-transition-old(root) { animation: 0.16s ease-in both leave; }
+::view-transition-new(root) { animation: 0.4s 0.08s cubic-bezier(0.2, 0.8, 0.2, 1) both arrive; }
+::view-transition-group(wind), ::view-transition-group(bar) { animation: none; }
+::view-transition-old(wind), ::view-transition-old(bar) { display: none; }
+::view-transition-new(wind), ::view-transition-new(bar) { animation: none; }
+@keyframes leave { to { opacity: 0; } }
+@keyframes arrive { from { opacity: 0; transform: translateX(-30px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01s !important; transition-duration: 0.01s !important; scroll-behavior: auto !important; }
+}
+
+.closing { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 32px; }
+.inner > .closing > h2 { margin: 0; font-size: clamp(44px, 8vw, 130px); }

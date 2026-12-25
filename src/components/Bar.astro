@@ -1,0 +1,23 @@
+---
+/** The menu. It is a pill like the app's own message, and opens like its panel. */
+import { PAGES, path } from '../data/site';
+import Icon from './Icon.astro';
+interface Props { name: string }
+const { name } = Astro.props;
+const here = Astro.url.pathname;
+---
+<header id="bar" transition:persist="bar" data-view="">
+  <div class="frame">
+    <button type="button" class="layer pill" aria-expanded="false" aria-controls="menu">
+      <Icon name="mark" size={20} /><span class="own">Skylight Control</span><span class="where">{name}</span><span class="visually-hidden">Menu</span>
+    </button>
+    <div class="layer tell" role="status" aria-live="polite"></div>
+    <nav class="layer" id="menu" aria-label="Pages">
+      {PAGES.map((p) => (
+        <a href={path(p.to)} aria-current={here === path(p.to) ? 'page' : undefined}>
+          <Icon name={p.icon} size={24} /><span>{p.name}<small>{p.note}</small></span>
+        </a>
+      ))}
+    </nav>
+  </div>
+</header>

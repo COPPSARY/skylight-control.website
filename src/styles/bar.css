@@ -1,0 +1,40 @@
+/* The pill at the top: black glass, and one frame that every view shares. */
+#bar { position: fixed; z-index: 50; top: max(12px, env(safe-area-inset-top)); left: 0; right: 0; display: grid; justify-items: center; pointer-events: none; color: #fff; font-size: 14.5px; line-height: 1.25; view-transition-name: bar; }
+#bar .frame {
+  position: relative; overflow: hidden; pointer-events: auto;
+  width: 232px; height: 46px; border-radius: 23px;
+  background: rgb(6 9 11 / 0.88);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13), inset 0 1px 0 rgb(255 255 255 / 0.12), 0 8px 26px rgb(0 0 0 / 0.26);
+  backdrop-filter: blur(22px) saturate(155%);
+}
+#bar[data-view='menu'] .frame { border-radius: 34px; }
+#bar .layer {
+  position: absolute; top: 0; left: 50%; margin: 0; translate: -50% 0;
+  opacity: 0; visibility: hidden; scale: 0.85; filter: blur(10px);
+  transition: opacity 0.16s, scale 0.32s cubic-bezier(0.2, 0.9, 0.3, 1), filter 0.16s, visibility 0s 0.16s;
+}
+#bar[data-view=''] .pill, #bar[data-view='menu'] #menu, #bar[data-view='tell'] .tell {
+  opacity: 1; visibility: visible; scale: 1; filter: none;
+  transition: opacity 0.32s, scale 0.32s cubic-bezier(0.2, 0.9, 0.3, 1), filter 0.32s, visibility 0s;
+}
+#bar .pill { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px 0 15px; border: 0; background: none; color: inherit; font: inherit; font-weight: 620; letter-spacing: -0.01em; white-space: nowrap; cursor: pointer; }
+#bar .where { color: rgb(255 255 255 / 0.62); font-weight: 480; }
+#bar :focus-visible { outline: 2px solid #7ff0dc; outline-offset: -4px; border-radius: 22px; }
+#bar .tell { display: flex; align-items: center; gap: 11px; height: 46px; padding: 0 20px 0 17px; white-space: nowrap; }
+#bar .tell i { display: grid; }
+#bar .tell strong { font-weight: 620; }
+#bar .tell span { margin-left: 15px; color: rgb(255 255 255 / 0.62); font-size: 13px; }
+#bar .tell b { width: 96px; height: 6px; margin-left: 15px; border-radius: 3px; background: linear-gradient(90deg, #fff calc(var(--level) * 100%), rgb(255 255 255 / 0.22) 0); }
+#menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(560px, 100vw - 24px); padding: 12px; }
+#menu a { display: grid; gap: 14px; padding: 15px 16px 14px; border-radius: 24px; font-weight: 600; text-decoration: none; transition: background 0.12s; }
+#menu a:hover { background: rgb(255 255 255 / 0.1); }
+#menu a[aria-current] { background: rgb(255 255 255 / 0.17); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+#menu small { display: block; margin-top: 2px; color: rgb(255 255 255 / 0.62); font-size: 12.5px; font-weight: 460; }
+@media (max-width: 560px) {
+  #menu { grid-template-columns: 1fr 1fr; }
+  #menu a { gap: 10px; padding: 13px 14px 12px; }
+}
+/* Without scripts every page can still be reached. */
+html:not(.js) #bar .frame { width: auto; height: auto; }
+html:not(.js) #bar .pill { display: none; }
+html:not(.js) #bar #menu { position: static; translate: none; opacity: 1; visibility: visible; scale: 1; filter: none; }

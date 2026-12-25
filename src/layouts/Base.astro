@@ -1,0 +1,103 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Bar from '../components/Bar.astro';
+import Footer from '../components/Footer.astro';
+import { LATEST, LICENSE, REPO, VERSION, path } from '../data/site';
+import { air, css, gradient, ink } from '../wind/wind';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Short name, shown in the pill at the top. */
+  name: string;
+  /** How light it is, and how strong the wind is, both from 0 to 1. */
+  day?: number;
+  wind?: number;
+  /** File name of the share picture. */
+  og: string;
+  hidden?: boolean;
+}
+const { title, description, name, day = 0.4, wind = 0.3, og, hidden = false } = Astro.props;
+const at = air(day);
+const home = new URL(path('/'), Astro.site).href;
+const here = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL(path(`/og/${og}.png`), Astro.site).href;
+const data = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'SoftwareApplication', '@id': `${home}#app`, name: 'Skylight Control', url: home,
+      description: 'One small panel for the fans, graphics, screen, battery and lights of your laptop.',
+      applicationCategory: 'UtilitiesApplication', operatingSystem: 'Windows 11, Windows 10 version 2004 or later',
+      softwareVersion: VERSION, datePublished: LATEST.date.slice(0, 10), license: LICENSE,
+      downloadUrl: new URL(path('/download/'), Astro.site).href, releaseNotes: new URL(path('/changelog/'), Astro.site).href, image: `${home}og/home.png`,
+      isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      author: { '@type': 'Organization', name: 'COPPSARY', url: 'https://github.com/COPPSARY' }, sameAs: REPO,
+    },
+    { '@type': 'WebSite', '@id': `${home}#site`, name: 'Skylight Control', url: home },
+    { '@type': 'WebPage', '@id': here, url: here, name: title, description, isPartOf: { '@id': `${home}#site` }, about: { '@id': `${home}#app` } },
+    ...(name === 'Home' ? [] : [{
+      '@type': 'BreadcrumbList',
+      itemListElement: [{ name: 'Skylight Control', item: home }, { name, item: here }].map((e, i) => ({ '@type': 'ListItem', position: i + 1, ...e })),
+    }]),
+  ],
+};
+---
+<!doctype html>
+<html lang="en" data-ink={ink(day)} style={`background:${css(at.low)}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={here} />}
+    <link rel="icon" href={path('/logo.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={path('/icon-180.png')} />
+    <link rel="preload" href={path('/fonts/inter.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="sitemap" href={path('/sitemap-index.xml')} />
+    <link rel="alternate" type="application/rss+xml" title="Skylight Control releases" href={path('/changelog.xml')} />
+    {/* Tells scripts/live.mjs which run on GitHub made this page. */}
+    {process.env.GITHUB_RUN_ID && <meta name="build" content={process.env.GITHUB_RUN_ID} />}
+    <meta name="theme-color" content={css(at.top)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Skylight Control" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={here} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${name === 'Home' ? 'Skylight Control' : name}, in front of teal wind`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style is:inline set:html={`@font-face{font-family:Inter;src:url(${path('/fonts/inter.woff2')}) format('woff2');font-weight:100 900;font-display:swap}`} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(data)} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      document.addEventListener('astro:after-swap', () => document.documentElement.classList.add('js'));
+    </script>
+    <ClientRouter />
+  </head>
+  <body data-name={name} data-day={day} data-wind={wind}>
+    <a class="skip" href="#main">Skip to the content</a>
+    <div id="wind" transition:persist="wind" aria-hidden="true" style={`background:${gradient(at)}`}><canvas></canvas></div>
+    <Bar name={name} />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer />
+    <script>
+      import { startBar } from '../bar/bar';
+      import { blow, drive, light, shape, startWind } from '../wind/wind';
+      const { day, wind } = document.body.dataset;
+      startBar();
+      startWind(Number(day), Number(wind));
+      document.addEventListener('astro:page-load', () => {
+        // Home follows the scroll instead.
+        if (document.querySelector('.hero')) return;
+        drive(0);
+        shape(null);
+        light(1);
+        blow(Number(document.body.dataset.day), Number(document.body.dataset.wind));
+      });
+    </script>
+  </body>
+</html>
