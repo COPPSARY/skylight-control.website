@@ -1,0 +1,51 @@
+# Looks every 15 minutes whether the app has a new release, or whether the notes
+# of one were changed, and publishes the site again if so. Needs no secret. The
+# app's repository can also start "Publish the site" itself, which is faster.
+name: Look for a release
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # To start "Publish the site".
+  actions: write
+
+concurrency:
+  group: news
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Compare the site with the releases
+        id: news
+        run: |
+          # A release without its file yet, or GitHub being down: look again next time.
+          if ! node scripts/releases.mjs; then echo "what=same" >> "$GITHUB_OUTPUT"; exit 0; fi
+          what=$(node scripts/news.mjs "$(gh api "repos/$GH_REPO/pages" --jq .html_url)")
+          echo "$what"
+          echo "what=$what" >> "$GITHUB_OUTPUT"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Publish the site
+        if: steps.news.outputs.what != 'same'
+        env:
+          WHAT: ${{ steps.news.outputs.what }}
+        run: |
+          # Once for each change. If that fails it opens an issue, and the daily run tries again.
+          tried=$(gh run list --workflow deploy.yml --commit "$GITHUB_SHA" --limit 100 --json displayTitle --jq 'map(select(.displayTitle | endswith(env.WHAT))) | length')
+          if [ "$tried" != 0 ]; then echo "Already started for $WHAT"; exit 0; fi
+          gh workflow run deploy.yml --ref main -f what="$WHAT"

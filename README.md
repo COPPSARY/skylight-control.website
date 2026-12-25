@@ -35,9 +35,12 @@ Springs, icons, sizes and the words of the questions follow the app's own code. 
 
 ## Publish
 
-Every push to `main` publishes the site, after the tests passed. Pull requests are only tested. The site is also built
-once a day, so a new release of the app shows up by itself. To start it yourself, open Actions, then "Publish the site",
-then "Run workflow".
+Every push to `main` publishes the site, after the tests passed. Pull requests are only tested. To start it
+yourself, open Actions, then "Publish the site", then "Run workflow".
+
+A new release of the app, or a change to its notes, publishes the site too. "Look for a release" compares them every 15
+minutes. The app's repository can start it at once, if it has the secret `WEBSITE_TOKEN` that its `website.yml` tells of.
+The site is also built once a day.
 
 If publishing fails, an issue opens by itself. It closes when publishing works again.
 
@@ -49,8 +52,8 @@ repository has to be public.
 The version, size, checksum, changelog and feed follow by themselves, if the newest release has the file
 `SkylightControlSetup.exe`. If it has not, publishing stops and the site stays as it was. These are written by hand:
 
-- `src/data/site.ts`: memory figures, the laptop it was tested on, and `SKYLIGHT_SINCE`, the first version of Skylight
-  that takes cards and messages. Until that is set, the site says "the next version of Skylight".
+- `src/data/site.ts`: memory figures, the laptop it was tested on, and `MESSAGES`, the first versions of both
+  apps that show messages in the island. Until both are set, the site says that they are still to come.
 - `src/data/features.ts`, `src/pages/compatibility.astro`, and the pictures in `src/assets/shots`.
 
 ### Own domain

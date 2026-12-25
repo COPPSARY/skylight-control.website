@@ -1,6 +1,7 @@
 # Builds and tests the site. On main it then publishes it, looks at the result,
 # and opens an issue if something went wrong.
 name: Publish the site
+run-name: ${{ inputs.what && format('Publish {0}', inputs.what) || '' }}
 
 on:
   push:
@@ -8,7 +9,11 @@ on:
   # Builds and tests only.
   pull_request:
   workflow_dispatch:
-  # Once a day, so a new release of the app shows up by itself.
+    inputs:
+      what:
+        description: What is new. "Look for a release" fills this in.
+        required: false
+  # Once a day, in case "Look for a release" could not start it.
   schedule:
     - cron: '17 5 * * *'
 
