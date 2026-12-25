@@ -13,7 +13,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile:
 const browser = await chromium.launch({ channel: 'chrome' });
 const tests = [];
 const test = (name, run, options = {}) => tests.push({ name, run, options });
-const until = (t, want) => t.waitForFunction((w) => document.querySelector('#bar').dataset.view === w, want, { timeout: 5000 });
+const until = (t, want) => t.waitForFunction((w) => document.querySelector('#bar').dataset.view === w, want);
 const ready = (t) => t.waitForSelector('#bar.ready', { state: 'attached' });
 /** To a scene of the home page, once its scripts are there. */
 const go = async (t, id) => {
@@ -43,9 +43,8 @@ test('a link changes the page and keeps the wind and the menu', async (t) => {
   await until(t, 'menu');
   await t.click('#menu a:has-text("Download")');
   await t.waitForURL('**/download/');
-  await t.waitForTimeout(900);
+  await t.waitForFunction(() => document.documentElement.dataset.ink === 'dark');
   assert.deepEqual(await t.evaluate(() => [document.querySelector('#bar').mark, document.querySelector('#wind').mark]), [7, 8]);
-  assert.equal(await t.evaluate(() => document.documentElement.dataset.ink), 'dark');
   assert.equal(await t.textContent('.where'), 'Download');
   assert.equal(await t.getAttribute('#menu a[aria-current]', 'href'), `${config.base}/download/`);
   await t.goBack();
@@ -292,13 +291,14 @@ const only = process.env.ONLY;
 const jobs = tests.filter((t) => !only || t.name.includes(only));
 let failed = 0;
 mkdirSync('.shots', { recursive: true });
-await Promise.all([1, 2, 3, 4].map(async () => {
+// GitHub's machines draw the page without a graphics card, so fewer at once there.
+await Promise.all((process.env.CI ? [1, 2] : [1, 2, 3, 4]).map(async () => {
   for (let job; (job = jobs.shift()); ) {
     const { fresh, ...options } = job.options;
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
     if (!fresh) await context.addInitScript(() => { try { sessionStorage.setItem('seen', '1'); } catch {} });
     const t = await context.newPage();
-    t.setDefaultTimeout(8000);
+    t.setDefaultTimeout(20000);
     const errors = [];
     t.on('pageerror', (e) => errors.push(e.message));
     t.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
