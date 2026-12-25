@@ -185,7 +185,8 @@ test('110 blocks become 23', async (t) => {
 test('the first visit opens, and then nothing covers the page', async (t) => {
   await t.goto(`${base}/`);
   assert.equal(await t.locator('.panes.open').count(), 1);
-  await t.waitForTimeout(1600);
+  // A busy build machine takes longer than the animation does.
+  await t.waitForFunction(() => document.querySelector('.panes').getAnimations({ subtree: true }).every((a) => a.playState === 'finished'), null, { timeout: 15000 });
   assert.equal(await t.evaluate(() => [...document.querySelectorAll('.panes i')].map((i) => i.getBoundingClientRect()).filter((r) => r.bottom > 0 && r.top < innerHeight).length), 0);
 }, { fresh: true });
 test('copying says so', async (t) => {
