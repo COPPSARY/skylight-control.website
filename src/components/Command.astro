@@ -1,0 +1,23 @@
+---
+/** A line that can be copied. */
+interface Props { text: string; name: string }
+const { text, name } = Astro.props;
+---
+<div class="command"><code>{text}</code><button class="button" type="button" data-copy={text}>Copy<span class="visually-hidden"> {name}</span></button></div>
+<script>
+  import { tell } from '../bar/bar';
+  document.addEventListener('astro:page-load', () => {
+    for (const b of document.querySelectorAll<HTMLElement>('[data-copy]')) {
+      b.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(b.dataset.copy!);
+          tell({ icon: 'check', title: 'Copied' });
+        } catch {
+          // Not allowed to copy: mark the text, so it can be done by hand.
+          getSelection()?.selectAllChildren(b.previousElementSibling!);
+          tell({ icon: 'alert', title: 'Marked. Press Ctrl + C' });
+        }
+      });
+    }
+  });
+</script>

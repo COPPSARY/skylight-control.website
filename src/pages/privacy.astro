@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base name="Privacy" og="privacy" day={0.12} wind={0.1}
+  title="Privacy policy of Skylight Control"
+  description="No account, no advertising, no usage analytics and no automatic crash reports. What the app reads, where it keeps settings, and which addresses it asks.">
+  <div class="inner">
+    <header>
+      <h1>What stays, what&nbsp;leaves</h1>
+      <p>Skylight Control works without an account. It has no advertising, no usage analytics and no automatic crash reports.</p>
+    </header>
+    <section>
+      <h2>On your laptop</h2>
+      <div class="prose">
+        <p>The app reads things such as the model, temperatures, fan speeds, the state of the battery and the power source, to show its controls and apply your settings. It reads whether the microphone is muted and never records sound. Readings, driver details and settings stay on your computer.</p>
+        <p>Settings are kept in <code>%APPDATA%\SkylightControl\settings.json</code>. Run on startup uses the startup entry of your Windows account. Turn it off in the tray menu or in Details. To remove the settings, remove the app with “Also remove my settings”, or delete that file. Removing the app does not reset the hardware.</p>
+        <p>If you turn on Show in Skylight, the app writes a small folder into Skylight’s own folder. Skylight then asks it for the card and gets short messages from it. Both happen on your computer.</p>
+      </div>
+    </section>
+    <section>
+      <h2>Updates and support</h2>
+      <div class="prose">
+        <p>Opening the panel can ask GitHub which version is the newest. The answer is kept for six hours while the app runs. It downloads an update only after you agreed. These requests hold no readings and no settings.</p>
+        <p>On ASUS laptops the app asks ASUS support for drivers: at the start when it is due, once a day, and after waking up when it is late. The request holds the ASUS code of your model and a number for your version of Windows. You can turn off the automatic checks and their notifications in Updates. A download starts only when you choose a file.</p>
+        <p>The last answer and the backups of accessory profiles are kept in <code>%LOCALAPPDATA%\SkylightControl\data</code>. After quitting the app you can delete <code>asus-v1.json</code> and the folder <code>profiles</code>.</p>
+        <p>A link to ASUS support has your model code in its address. Your browser and ASUS handle that request. See the <a href="https://www.asus.com/terms_of_use_notice_privacy_policy/privacy_policy/">privacy policy of ASUS</a>.</p>
+      </div>
+    </section>
+    <section>
+      <h2>This website and downloads</h2>
+      <div class="prose">
+        <p>This site uses no cookies, no analytics and no fonts or scripts from elsewhere. It remembers in your browser, until you close the tab, that its opening was shown.</p>
+        <p>GitHub hosts the site, the source code, the downloads and the issues. It can receive your IP address, the address you asked for, the time, and which browser you use. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement of GitHub</a>.</p>
+        <p>Issues on GitHub are public. Remove serial numbers, user names and anything private from pictures and logs before you post them. For questions about privacy, contact <a href="https://github.com/COPPSARY">the maintainer</a>.</p>
+      </div>
+    </section>
+  </div>
+</Base>
+<style>
+  section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px clamp(28px, 6vw, 110px); }
+  @media (max-width: 860px) { section { grid-template-columns: minmax(0, 1fr); } }
+</style>

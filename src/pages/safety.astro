@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import shot from '../assets/shots/confirm-gpu.webp';
+import Base from '../layouts/Base.astro';
+import Closing from '../components/Closing.astro';
+import Command from '../components/Command.astro';
+import { FILE, REPO, path } from '../data/site';
+---
+<Base name="Safety" og="safety" day={0.3} wind={0.14}
+  title="Safety: what Skylight Control asks before it changes hardware"
+  description="Anything that can close apps, needs a restart or limits performance asks first. Fan curves never go below the firmware's minimum, and a power cap only lowers the limit.">
+  <div class="inner">
+    <header>
+      <h1>It asks before it&nbsp;acts</h1>
+      <p>Save your work before you change the graphics mode. Eco can close apps that use the graphics card, and Ultimate needs a restart.</p>
+    </header>
+    <section class="two">
+      <div>
+        <h2>A question, every time</h2>
+        <p class="lead">Anything that can close apps, needs a restart or limits performance asks first and says what will happen. A yes counts once, and not for the next time.</p>
+        <dl class="facts">
+          <div><dt>Graphics modes</dt><dd>Asks before you switch</dd></div>
+          <div><dt>Power cap</dt><dd>Asks before you set one</dd></div>
+          <div><dt>Stopping a service</dt><dd>Asks before it stops</dd></div>
+          <div><dt>Graphics card off on unplug</dt><dd>Asks each time</dd></div>
+        </dl>
+      </div>
+      <Image class="shot" src={shot} alt="The question before the graphics card is turned off" widths={[444, 640, 888]} quality={72} sizes="(max-width: 860px) 300px, 400px" />
+    </section>
+    <section>
+      <h2>Limits it keeps</h2>
+      <dl class="facts">
+        <div><dt>Fan curves</dt><dd>Never below the firmware’s minimum</dd></div>
+        <div><dt>Shape of a curve</dt><dd>Never drops as it gets hotter</dd></div>
+        <div><dt>Power cap</dt><dd>Only ever lowers the limit</dd></div>
+        <div><dt>Charge limit</dt><dd>60, 80 or 100%, through the laptop’s own driver</dd></div>
+        <div><dt>Settings</dt><dd>Saved ones are applied again at the start</dd></div>
+      </dl>
+    </section>
+    <section>
+      <h2>In the background</h2>
+      <ul class="three">
+        <li><h3>Updates</h3><p>It asks GitHub for new versions, and asks you before it downloads one.</p></li>
+        <li><h3>No account, no telemetry</h3><p>Your settings stay on your laptop, in one file.</p><code>%APPDATA%\SkylightControl\settings.json</code></li>
+        <li><h3>Your services stay</h3><p>The services of your laptop’s maker keep running, unless you stop one in Details. You can start it again there.</p></li>
+      </ul>
+    </section>
+    <section>
+      <h2>Check the installer</h2>
+      <p class="lead">Every line of code is public under GPL-3.0-only. Compare the checksum of the installer with the one on the <a href={path('/download/')}>download page</a>, or build it yourself.</p>
+      <Command name="the line that shows the checksum" text={`Get-FileHash .\\${FILE.name} -Algorithm SHA256`} />
+      <Command name="the line that fetches the source" text={`git clone ${REPO}`} />
+    </section>
+    <Closing />
+  </div>
+</Base>
+<style>
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 40px clamp(40px, 9vw, 170px); align-items: center; }
+  .two h2 { font-size: clamp(34px, 4.6vw, 68px); margin-bottom: 24px; }
+  .two :global(.shot) { justify-self: center; max-height: 76svh; }
+  @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+</style>

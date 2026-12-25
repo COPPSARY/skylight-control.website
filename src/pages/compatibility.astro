@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import Closing from '../components/Closing.astro';
+import { MATRIX, REPO, TESTED } from '../data/site';
+const tested = [
+  ['Fan modes', 'Silent, Balanced and Turbo, from the panel and Fn + F5'],
+  ['Fan curves', 'Your own, for each mode'],
+  ['Power cap', '45, 35 and 25 W'],
+  ['Graphics', 'Eco, Standard and Ultimate'],
+  ['Screen', 'Refresh rate and overdrive of the built-in one'],
+  ['Charge limit', '60, 80 and 100%'],
+  ['Battery', 'Level, health and capacity'],
+  ['Keyboard light', 'Brightness, effects and colours'],
+  ['M4', 'Shows and hides the panel'],
+  ['M3', 'Microphone on and off'],
+  ['Messages', 'What a key press did'],
+];
+const makers = [
+  ['ASUS ROG and TUF', 'Fans, graphics, screen, battery, lights and keys, as far as the firmware offers them', 'Works today'],
+  ['Lenovo Legion', 'Screen, battery health, microphone and sound today', 'Fans and graphics are being built'],
+  ['HP Omen', 'Screen, battery health, microphone and sound today', 'Fans and graphics are being built'],
+  ['Dell and Alienware', 'Screen, battery health, microphone and sound today', 'Fans and graphics are being built'],
+  ['Acer Predator', 'Screen, battery health, microphone and sound today', 'Fans and graphics are being built'],
+  ['MSI, Razer Blade, Gigabyte', 'Screen, battery health, microphone and sound today', 'Fans and graphics are being built'],
+  ['Linux, on any of them', 'It starts, but has no window yet', 'Being built'],
+];
+const more = [
+  ['Verified', 'Model, BIOS and drivers of the GU604VI, compared with the catalogue of ASUS'],
+  ['Partly', 'Downloads from ASUS and the daily check, on the GU604VI. You install them yourself'],
+  ['Experimental', 'ROG Harpe Ace Mini, ROG Azoth, Razer DeathAdder and Viper mice, Razer Hammerhead HyperSpeed for PlayStation, soundcore Space Q45. Not yet tried on the real devices'],
+  ['Not supported', 'Other accessories, such as keyboards from AULA'],
+];
+const models = ['ROG Zephyrus M16', 'ROG Zephyrus G14', 'ROG Zephyrus G15', 'ROG Zephyrus G16', 'ROG Zephyrus Duo', 'ROG Strix G15', 'ROG Strix G16', 'ROG Strix G17', 'ROG Strix G18', 'ROG Strix SCAR 16', 'ROG Strix SCAR 17', 'ROG Strix SCAR 18', 'ROG Flow X13', 'ROG Flow X16', 'ROG Flow Z13', 'TUF Gaming A14', 'TUF Gaming A15', 'TUF Gaming A16', 'TUF Gaming A17', 'TUF Gaming F15', 'TUF Gaming F16', 'TUF Gaming F17'];
+---
+<Base name="Laptops" og="compatibility" day={0.46} wind={0.26}
+  title="Laptops that work with Skylight Control"
+  description="Fans, graphics, charge limit and keyboard light work on ASUS ROG and TUF laptops today. Lenovo, HP, Dell, Acer, MSI, Razer, Gigabyte and Linux are being built.">
+  <div class="inner">
+    <header>
+      <h1>Is it yours?</h1>
+      <p>The big controls work on ASUS ROG and TUF laptops for now. What Windows itself offers works on any laptop: screen, battery health, microphone and sound.</p>
+    </header>
+    <section>
+      <table class="compare">
+        <thead><tr><th scope="col">Laptop</th><th scope="col">What you get</th><th scope="col">Where it is</th></tr></thead>
+        <tbody>{makers.map(([who, what, when]) => <tr><th scope="row">{who}</th><td data-of="You get">{what}</td><td data-of="Now">{when}</td></tr>)}</tbody>
+      </table>
+    </section>
+    <section>
+      <h2>Tried by hand</h2>
+      <p class="lead">All of these were confirmed on a {TESTED} with version 0.1.2. The app was written again for 0.2.0. It reads that laptop correctly, but not every change it makes has been tried on it again.</p>
+      <dl class="tested">{tested.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </section>
+    <section>
+      <h2>Reports from other people</h2>
+      <p class="lead">Laptops of the same series can have different parts. Your exact code is next to System Model in Windows System Information, and in Details in the app.</p>
+      <form class="reports" data-repo={REPO}>
+        <label for="model">Your laptop</label>
+        <div class="row">
+          <select id="model" name="model">{models.map((m) => <option>{m}</option>)}<option value="">Another one</option></select>
+          <a class="button" id="find" href={`${REPO}/issues?q=is%3Aissue%20%22${encodeURIComponent(models[0]!)}%22`}>Find reports</a>
+          <a class="button quiet" id="share" href={`${REPO}/issues/new`}>Share your results</a>
+        </div>
+        <p class="fine">Both open GitHub. Reports are public, so leave out serial numbers and personal details.</p>
+      </form>
+    </section>
+    <section>
+      <h2>Updates and accessories</h2>
+      <p class="lead">Also in the app, with less testing behind it.</p>
+      <dl class="tested wide">{more.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <p style="margin-top:28px"><a href={MATRIX}>The full list with connections and limits</a></p>
+    </section>
+    <Closing />
+  </div>
+</Base>
+<style>
+  .tested { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(28px, 6vw, 110px); margin: 0; }
+  .tested > div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 16px; padding: 15px 0; border-top: 1px solid var(--line); }
+  .tested dt { font-weight: 600; }
+  .tested dd { margin: 0; color: var(--soft); }
+  .tested.wide { grid-template-columns: minmax(0, 1fr); max-width: 60em; }
+  .reports { display: grid; gap: 14px; }
+  .reports label { font-weight: 600; }
+  .reports select { min-height: 54px; max-width: 100%; padding: 0 22px; border: 0; border-radius: 27px; background: var(--ink); color: var(--paper); font: inherit; font-weight: 560; cursor: pointer; }
+  @media (max-width: 860px) { .tested { grid-template-columns: minmax(0, 1fr); } .tested > div { grid-template-columns: 8em minmax(0, 1fr); } }
+</style>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const form = document.querySelector<HTMLFormElement>('.reports');
+    if (!form) return;
+    const pick = form.querySelector<HTMLSelectElement>('#model')!;
+    const set = () => {
+      const model = pick.value;
+      const find = new URLSearchParams({ q: model ? `is:issue "${model}"` : 'is:issue in:title "Compatibility"' });
+      const draft = new URLSearchParams({
+        title: `Compatibility report: ${model || '[laptop]'}`,
+        body: [
+          '<!-- Fill in the gaps before you post. Leave out serial numbers and personal details. -->',
+          `**Laptop:** ${model || ''}`, '**Model code:** ', '**Version of Windows:** ', '**Version of Skylight Control:** ',
+          '', '### What worked', '', '### What failed or was missing', '', '### What I did not try',
+        ].join('\n'),
+      });
+      form.querySelector<HTMLAnchorElement>('#find')!.href = `${form.dataset.repo}/issues?${find}`;
+      form.querySelector<HTMLAnchorElement>('#share')!.href = `${form.dataset.repo}/issues/new?${draft}`;
+    };
+    pick.addEventListener('change', set);
+    set();
+  });
+</script>

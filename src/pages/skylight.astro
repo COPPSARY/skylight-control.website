@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Closing from '../components/Closing.astro';
+import Together from '../components/Together.astro';
+import { NEEDED, SKYLIGHT, SKYLIGHT_SINCE, path } from '../data/site';
+const rows = [
+  ['A key press', 'Its own pill at the top of the screen', 'A message in the island'],
+  ['Plugging in the charger', 'A pill with the new mode', 'One message: the charge, and the mode it switched to'],
+  ['Changing the mode', 'In the panel, or with Fn + F5', 'Also on a card, one swipe away'],
+  ['The panel', 'M4, the tray icon or a shortcut', 'The same, and a click on the message'],
+  ['If the other one closes', 'Nothing changes', 'The pill is back at once'],
+];
+---
+<Base name="With Skylight" og="skylight" day={0.5} wind={0.42}
+  title="Skylight Control works with Skylight, and without it"
+  description="On its own, Skylight Control shows a pill for each key press. With Skylight, the island takes the message in and gets a card with fan mode, temperatures and battery.">
+  <div class="inner">
+    <header>
+      <h1>The window, and the&nbsp;air</h1>
+      <p><a href={SKYLIGHT}>Skylight</a> is an island at the top of your screen, for music, messages and what your computer is doing. Skylight Control looks after the laptop under it. Two apps, and each works without the other. Open both, and they act as one.</p>
+    </header>
+    <section class="demo">
+      <Together />
+      <p class="fine">Press a key, then turn the switch off to see the same thing without Skylight.</p>
+    </section>
+    <section>
+      <h2>Alone, and together</h2>
+      <table class="compare">
+        <thead><tr><th scope="col">What happens</th><th scope="col">On its own</th><th scope="col">With Skylight</th></tr></thead>
+        <tbody>{rows.map(([what, alone, both]) => <tr><th scope="row">{what}</th><td data-of="On its own">{alone}</td><td data-of="Together">{both}</td></tr>)}</tbody>
+      </table>
+    </section>
+    <section>
+      <h2>Bring them together</h2>
+      <ol class="three">
+        <li><h3>Have both</h3><p>{SKYLIGHT_SINCE ? `You need ${NEEDED}.` : 'You need the next version of Skylight. The one you can download today does not take cards or messages from other apps yet. The messages also need the next version of Skylight Control.'}</p></li>
+        <li><h3>Turn it on here</h3><p>In Skylight Control, open Details, then Settings, and turn on Show in Skylight.</p></li>
+        <li><h3>Allow it there</h3><p>In the settings of Skylight, under Plugins, switch Skylight Control on. Its card is then one swipe away.</p></li>
+      </ol>
+      <p class="lead" style="margin-top:44px">Both apps talk to each other on your computer only. How that works is in the <a href={path('/privacy/')}>privacy policy</a>.</p>
+    </section>
+    <Closing />
+  </div>
+</Base>
+<style>.demo { display: grid; gap: 22px; } .demo :global(.desk) { min-height: clamp(260px, 46svh, 520px); }</style>

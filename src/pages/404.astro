@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { path } from '../data/site';
+---
+<Base name="Lost" day={0.3} wind={0.7} og="home" hidden
+  title="Page not found | Skylight Control"
+  description="This page does not exist. The menu at the top knows the way back.">
+  <div class="inner lost">
+    <header>
+      <h1>Gone with the&nbsp;wind</h1>
+      <p>This page does not exist, or it has moved. The menu above knows the way.</p>
+      <div class="row" style="margin-top:32px"><a class="button" href={path('/')}>Back to the start</a></div>
+    </header>
+  </div>
+</Base>
+<style>.lost { min-height: 100svh; } .lost header { margin: 0; }</style>

@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import Command from '../components/Command.astro';
+import Icon from '../components/Icon.astro';
+import { html } from '../data/markdown';
+import { FILE, LATEST, RELEASES, REPO, VERSION, path } from '../data/site';
+const steps = [
+  ['Check the file', 'Compare its checksum with the one below. If they differ, stop, and get the file again from here or from GitHub.'],
+  ['Install it for yourself', 'Open the file and choose Install. It needs no administrator rights. Leave the tick on if it should open when you sign in.'],
+  ['Open the panel', 'Press M4, click the tray icon, or use Ctrl + Shift + F12. Details shows your model and what it can do.'],
+];
+const day = new Date(LATEST.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<Base name="Download" og="download" day={1} wind={0.42}
+  title="Download Skylight Control for Windows"
+  description={`Skylight Control ${VERSION} for Windows 11, and Windows 10 from version 2004. ${FILE.mb}, free and open source, no administrator rights needed.`}>
+  <div class="inner">
+    <header>
+      <h1>Open the window</h1>
+      <p>For Windows 11, and Windows 10 from version 2004, on 64-bit Intel and AMD processors. It needs nothing else, not even Skylight.</p>
+      <div class="row" style="margin-top:32px">
+        <a class="button" href={FILE.url}><Icon name="download" size={20} />Download {VERSION}</a>
+        <a class="button quiet" href={path('/compatibility/')}>Check your laptop</a>
+      </div>
+      <dl class="facts" style="max-width:620px">
+        <div><dt>File</dt><dd>{FILE.name}, {FILE.mb}</dd></div>
+        <div><dt>Published</dt><dd>{day}</dd></div>
+        <div><dt>License</dt><dd>GPL-3.0-only</dd></div>
+      </dl>
+    </header>
+    <section>
+      <h2>If Windows warns you</h2>
+      <p class="lead">The installer is not signed for Windows, so a blue window may say that Windows protected your PC. If the checksum is right, choose More info, then Run anyway. This line in PowerShell shows the checksum of the file in your Downloads folder:</p>
+      <Command name="the line that shows the checksum" text={`Get-FileHash "$HOME\\Downloads\\${FILE.name}" -Algorithm SHA256`} />
+      <p class="lead" style="margin:32px 0 20px">It has to be this one:</p>
+      <Command name="the checksum" text={FILE.sha256} />
+    </section>
+    <section>
+      <h2>Three steps</h2>
+      <ol class="three">{steps.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ol>
+    </section>
+    <section id="armourless">
+      <h2>If you have Armourless</h2>
+      <p class="lead">That was the name until 0.1.2. The installer replaces it and keeps your settings. From 0.1.1 on you can also choose Update in its panel.</p>
+    </section>
+    <section>
+      <h2>In this version</h2>
+      <div class="prose" set:html={html(LATEST.body)} />
+      <p style="margin-top:28px"><a href={path('/changelog/')}>All versions</a>, or <a href={RELEASES}>the releases on GitHub</a></p>
+    </section>
+    <section class="ends">
+      <div>
+        <h2>Remove it</h2>
+        <p>Open Windows Settings, Apps, Installed apps, Skylight Control, and choose Uninstall. Some settings of the hardware can stay. Set the ones you want before you remove the app.</p>
+      </div>
+      <div>
+        <h2>Build it yourself</h2>
+        <p style="margin-bottom:20px">With Rust, Node and NSIS on Windows:</p>
+        <Command name="the line that fetches the source" text={`git clone ${REPO}`} />
+        <Command name="the line that opens the folder" text="cd skylight-control" />
+        <Command name="the line that builds the setup" text="node scripts/setup.mjs" />
+      </div>
+    </section>
+  </div>
+</Base>
+<style>
+  .ends { display: grid; grid-template-columns: 1fr 1fr; gap: 60px clamp(28px, 6vw, 110px); }
+  .ends h2 { font-size: clamp(30px, 3.4vw, 50px); margin-bottom: 20px; }
+  .prose :global(strong) { color: var(--ink); }
+  @media (max-width: 860px) { .ends { grid-template-columns: minmax(0, 1fr); } }
+</style>

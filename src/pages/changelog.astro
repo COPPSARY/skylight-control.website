@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import { html } from '../data/markdown';
+import { RELEASE_LIST as releases, path } from '../data/site';
+const day = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<Base name="Changelog" day={0.5} wind={0.2} og="changelog"
+  title="Changelog: what is new in Skylight Control"
+  description={`What changed in each version of Skylight Control. Newest: ${releases[0].name}, ${day(releases[0].date)}.`}>
+  <div class="inner">
+    <header>
+      <h1>What changed, and when</h1>
+      <p>Taken from the releases on GitHub. Newest first. To hear of the next one, <a href={path('/changelog.xml')}>follow the feed</a>.</p>
+    </header>
+    {releases.map((r) => (
+      <section class="release" id={r.tag}>
+        <div class="when"><h2>{r.tag.replace('v', '')}</h2><p><time datetime={r.date}>{day(r.date)}</time><br /><a href={r.url}>On GitHub</a></p></div>
+        <div class="prose" set:html={html(r.body)} />
+      </section>
+    ))}
+    <p style="margin-top:90px"><a class="button" href={path('/download/')}>Get the newest</a></p>
+  </div>
+</Base>
+<style>
+  .release { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px clamp(28px, 6vw, 110px); }
+  .when { position: sticky; top: 110px; align-self: start; }
+  .when p { margin-top: 14px; }
+  .prose :global(table) { display: block; overflow-x: auto; border-collapse: collapse; color: var(--soft); }
+  .prose :global(:is(th, td)) { padding: 12px 24px 12px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .prose :global(thead th) { border: 0; color: var(--ink); }
+  .prose :global(code) { overflow-wrap: anywhere; }
+  .prose :global(strong) { color: var(--ink); }
+  @media (max-width: 860px) { .release { grid-template-columns: minmax(0, 1fr); } .when { position: static; } }
+</style>

@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Closing from '../components/Closing.astro';
+import { ISSUES, NEEDED, TESTED, VERSION, path } from '../data/site';
+const a = (to: string, text: string) => `<a href="${to.startsWith('/') ? path(to) : to}">${text}</a>`;
+const groups: { title: string; asks: [string, string][] }[] = [
+  { title: 'Getting started', asks: [
+    ['Is it free?', 'Yes. It is free and open source under GPL-3.0-only. You can read the code, build it yourself and change it.'],
+    ['Why does Windows warn me?', `The installer is not signed for Windows. Compare its checksum with the one on the ${a('/download/', 'download page')}. If it differs, or you are not sure where the file came from, do not run it.`],
+    ['Does it start with Windows?', 'A new installation opens the app when you sign in. You can turn off Run on startup in Details or in the tray menu.'],
+    ['How do I update?', `From 0.1.0, install ${a('/download/', VERSION)} once. On newer versions choose Update in the panel. It downloads the new version, checks it and starts again.`],
+    ['What happened to Armourless?', 'Skylight Control is its new name since 0.2.0. The installer replaces it and keeps your settings.'],
+    ['Which laptops does it support?', `Every control was confirmed on a ${TESTED}. The page about ${a('/compatibility/', 'laptops')} lists what was tested and how to find your model code.`],
+  ] },
+  { title: 'Using it', asks: [
+    ['Do I have to remove the app of my laptop’s maker?', 'No, it can stay. If a key does two things at once or a setting keeps changing back, see whether another app controls the same thing.'],
+    ['Can only this app answer the laptop keys?', 'On ASUS laptops, open Details, System, and choose Use this app next to Laptop keys and popups. That stops the ASUS Optimization service and sets it to Manual. Some shortcuts, such as the one for the touchpad, may stop working. You can switch back in the same place.'],
+    ['What does Overdrive do?', 'It makes the pixels change faster, so moving things look less blurred. If they leave bright trails, turn it off. The app remembers your choice and sets it again when the display wakes up.'],
+    ['Can I use it without an M4 key?', 'Click the tray icon or press Ctrl + Shift + F12 to open the panel. Ctrl + Shift + F5 goes to the next fan mode. Details tells whether another app has taken a shortcut.'],
+    ['Why is a control missing?', 'The app asks your laptop what it can do, and only shows that. Details lists the hardware it found and the modes of the display.'],
+    ['Do I need Skylight?', `No. It works on its own. With ${NEEDED} you can turn on Show in Skylight under Details, Settings. The ${a('/skylight/', 'page about both')} shows what that does.`],
+    ['Where are my settings kept?', 'In one file: <code>%APPDATA%\\SkylightControl\\settings.json</code>. Delete it to start over.'],
+  ] },
+  { title: 'Safety', asks: [
+    ['What should I do before I switch the graphics mode?', 'Save your work. Eco can close apps that use the graphics card. To and from Ultimate, the laptop has to restart. Read the question before you say yes.'],
+    ['Does it collect anything?', `There is no account and no telemetry. The app asks GitHub for updates. All of it is in the ${a('/privacy/', 'privacy policy')}.`],
+    ['Is it finished?', `It is still young. If something does not work, ${a(ISSUES, 'report it on GitHub')} with the name of your model.`],
+  ] },
+];
+---
+<Base name="Questions" og="faq" day={0.36} wind={0.22}
+  title="Questions about Skylight Control"
+  description="Is it free, why does Windows warn, which laptops does it support, does it need Skylight, and what to do before switching the graphics mode.">
+  <div class="inner">
+    <header><h1>Questions, answered</h1></header>
+    {groups.map((g) => (
+      <section class="group">
+        <h2>{g.title}</h2>
+        <div class="asks">{g.asks.map(([q, text]) => <details><summary>{q}</summary><p set:html={text} /></details>)}</div>
+      </section>
+    ))}
+    <Closing />
+  </div>
+</Base>
+<style>
+  .group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px clamp(28px, 6vw, 110px); }
+  @media (max-width: 860px) { .group { grid-template-columns: minmax(0, 1fr); } }
+</style>
