@@ -7,7 +7,7 @@
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13), inset 0 1px 0 rgb(255 255 255 / 0.12), 0 8px 26px rgb(0 0 0 / 0.26);
   backdrop-filter: blur(22px) saturate(155%);
 }
-#bar[data-view='menu'] .frame { border-radius: 34px; }
+#bar[data-view='menu'] .frame { border-radius: 34px; background: rgb(6 9 11 / 0.97); }
 #bar .layer {
   position: absolute; top: 0; left: 50%; margin: 0; translate: -50% 0;
   opacity: 0; visibility: hidden; scale: 0.85; filter: blur(10px);
@@ -34,6 +34,7 @@
   #menu { grid-template-columns: 1fr 1fr; }
   #menu a { gap: 10px; padding: 13px 14px 12px; }
 }
+@media (max-width: 359px) { #menu small { display: none; } }
 /* Without scripts every page can still be reached. */
 html:not(.js) #bar .frame { width: auto; height: auto; }
 html:not(.js) #bar .pill { display: none; }

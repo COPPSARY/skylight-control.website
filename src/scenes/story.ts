@@ -145,6 +145,7 @@ export function startStory(panel: Panel, stop: AbortSignal) {
   // How tall each scene is, for the phones it does not fit on.
   const sizes = new ResizeObserver((all) => {
     for (const { target } of all) (target as HTMLElement).style.setProperty('--high', `${(target as HTMLElement).offsetHeight}px`);
+    news.dispatchEvent(new CustomEvent('fit'));
   });
   for (const el of document.querySelectorAll('.stage')) sizes.observe(el);
   stop.addEventListener('abort', () => sizes.disconnect());

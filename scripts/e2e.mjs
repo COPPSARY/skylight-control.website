@@ -222,7 +222,12 @@ for (const [width, height] of [[360, 640], [390, 844]]) {
 test('no page is wider than the screen', async (t) => {
   for (const p of PAGES) {
     await t.goto(base + p);
-    const wide = await t.evaluate(() => [...document.querySelectorAll('main *, footer *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.visually-hidden, .panes, .stage, .desk')).map((e) => e.outerHTML.slice(0, 80)));
+    await ready(t);
+    for (let y = 0, high = await t.evaluate(() => document.documentElement.scrollHeight); y < high; y += 640) {
+      assert.deepEqual(await t.evaluate((to) => { scrollTo(0, to); return [innerWidth, document.documentElement.scrollWidth]; }, y), [360, 360], `${p} at ${y}`);
+      await t.waitForTimeout(p === '/' ? 200 : 20);
+    }
+    const wide = await t.evaluate(() => [...document.querySelectorAll('main *, footer *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.visually-hidden, .panes, .stage, .desk, .hero .name')).map((e) => e.outerHTML.slice(0, 80)));
     assert.deepEqual(wide.slice(0, 3), [], p);
   }
 }, { ...PHONE, viewport: { width: 360, height: 640 } });

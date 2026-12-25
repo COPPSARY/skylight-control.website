@@ -30,7 +30,7 @@ const keys = [
   </div>
 </div>
 <style is:global>
-  .together { display: grid; gap: 18px; min-width: 0; }
+  .together { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
   .desk {
     position: relative; height: 100%; min-height: clamp(210px, 34svh, 400px); overflow: hidden;
     border-radius: var(--pane-flip); color: #fff; font-size: 14.5px; line-height: 1.25;
@@ -40,6 +40,8 @@ const keys = [
   .island, .ownpill { position: absolute; left: 50%; top: 14px; overflow: hidden; width: 128px; height: 34px; border-radius: 23px; background: #050608; transform: translateX(-50%); }
   .island { transition: translate 0.42s cubic-bezier(0.2, 1.2, 0.4, 1), opacity 0.2s; }
   .together[data-with='no'] .island { translate: 0 -70px; opacity: 0; }
+  .island { z-index: 2; }
+  .island.card ~ .task { opacity: 0; }
   .island .rest { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 14px 0 9px; font-size: 13px; font-weight: 600; transition: opacity 0.2s; }
   .island .rest i { width: 18px; height: 18px; border-radius: 6px; background: linear-gradient(140deg, #ffb786, #b8483a); }
   .island.busy .rest { opacity: 0; }
@@ -49,7 +51,7 @@ const keys = [
   .message strong { font-weight: 620; }
   .message span { margin-left: 12px; font-size: 13px; opacity: 0.66; }
   .message b { width: 80px; height: 5px; margin-left: 12px; border-radius: 3px; background: linear-gradient(90deg, #fff 70%, rgb(255 255 255 / 0.24) 0); }
-  .task { position: absolute; left: 50%; bottom: 12px; display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 14px; background: rgb(4 10 13 / 0.6); translate: -50% 0; }
+  .task { position: absolute; left: 50%; bottom: 12px; display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 14px; background: rgb(4 10 13 / 0.6); translate: -50% 0; transition: opacity 0.2s; }
   .task :is(i, b) { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: rgb(255 255 255 / 0.13); }
   .task b { background: linear-gradient(#7ff0dc, #0a8f8c); }
   .ctlcard { position: absolute; left: 50%; top: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; width: min(330px, 78vw); padding: 20px 22px 18px; transform: translateX(-50%); opacity: 0; filter: blur(8px); scale: 0.9; visibility: hidden; transition: opacity 0.2s, filter 0.2s, scale 0.3s, visibility 0s 0.2s; }
@@ -72,9 +74,15 @@ const keys = [
   .both input:checked { background: #19a493; }
   .both input:checked::before { translate: 18px 0; }
   @media (max-width: 860px) {
-    .desk { min-height: 190px; }
-    .keys { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
-    .keys button { min-height: 44px; font-size: 14px; }
+    .desk { min-height: 212px; }
+    .keys { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: 100%; }
+    .keys button { min-height: 44px; gap: 8px; padding: 0 8px 0 7px; font-size: 14px; white-space: nowrap; }
+    .keys kbd { padding: 4px 7px; font-size: 12.5px; }
+    .keys .swipe { grid-column: 1 / 3; }
+  }
+  @media (max-width: 359px) {
+    .keys button { gap: 6px; padding: 0 5px; font-size: 13px; letter-spacing: -0.01em; }
+    .keys kbd { padding: 4px 6px; font-size: 11.5px; }
   }
 </style>
 <script>

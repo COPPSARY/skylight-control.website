@@ -9,6 +9,14 @@ import { blow, drive, light, shape } from '../wind/wind';
 function follow(panel: Panel, stop: AbortSignal) {
   const parts = [...document.querySelectorAll<HTMLElement>('main > [data-day]')];
   let on: HTMLElement | null = null;
+  const phone = matchMedia('(max-width: 960px)');
+  let shows = false;
+  /** On a phone the panel lies below the words, so it waits until they stand above it. */
+  const fits = (part: HTMLElement) => {
+    const stage = part.querySelector('.stage');
+    if (!phone.matches || !stage) return true;
+    return stage.getBoundingClientRect().bottom <= innerHeight + 4 && part.getBoundingClientRect().bottom >= innerHeight * (innerHeight > 600 ? 0.86 : 0.8);
+  };
   const move = () => {
     const middle = innerHeight / 2;
     let day = Number(parts[0]!.dataset.day);
@@ -23,15 +31,19 @@ function follow(panel: Panel, stop: AbortSignal) {
       if (edge < innerHeight * 0.55) now = part;
     }
     blow(day, wind);
+    const may = now.dataset.panel !== undefined && fits(now);
+    if (may !== shows || now !== on) panel.open(may);
+    shows = may;
     if (now === on) return;
     on = now;
     document.documentElement.dataset.part = now.id;
-    panel.open(now.dataset.panel !== undefined);
     panel.spot((now.dataset.panel || null) as Row | null);
     news.dispatchEvent(new CustomEvent('part', { detail: now.id }));
   };
   addEventListener('scroll', move, { passive: true, signal: stop });
   addEventListener('resize', move, { signal: stop });
+  // The scenes were measured, so they may stand somewhere else now.
+  news.addEventListener('fit', () => requestAnimationFrame(move), { signal: stop });
   move();
 }
 

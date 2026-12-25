@@ -69,6 +69,7 @@ The version, size, checksum, changelog and feed follow by themselves, if the new
 | `node scripts/contrast.mjs` | Measures every text against the wind behind it. Needs `npm run dev` |
 | `node scripts/speed.mjs` | Lighthouse. Run it alone, on the same preview as `e2e` |
 | `node scripts/shots.mjs phone /features/` | Takes pictures of pages, into `.shots` |
+| `node scripts/phone.mjs` | Looks for things that stick out or lie on each other, on six sizes of phone. Needs `npm run dev` |
 | `npm run releases` | Saves the app's releases for the changelog |
 | `node scripts/live.mjs <address>` | Checks that every page of the published site is there |
 | `npm run og` | Makes the share images. Needs `npm run dev` |
