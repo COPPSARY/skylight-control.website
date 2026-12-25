@@ -1,0 +1,171 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Panel from '../components/Panel.astro';
+import Together from '../components/Together.astro';
+import { FILE, MEMORY, NEEDED, REPO, TESTED, VERSION, path } from '../data/site';
+import '../styles/panel.css';
+import '../styles/home.css';
+
+const blades = Array.from({ length: 11 }, (_, i) => (i * 360) / 11);
+const colours = [['White', '#ffffff'], ['Red', '#ff3b30'], ['Orange', '#ff9500'], ['Yellow', '#ffcc00'], ['Green', '#34c759'], ['Sky', '#32ade6'], ['Blue', '#007aff'], ['Indigo', '#5856d6'], ['Purple', '#af52de'], ['Pink', '#ff2d55']];
+const effects = ['Static', 'Breathe', 'Cycle', 'Rainbow'];
+/** Label, width in keys, and what the browser calls it. */
+type Key = [string, number, string];
+const letters = (all: string): Key[] => [...all].map((l) => [l, 1, `Key${l}`]);
+const board: Key[][] = [
+  [['Esc', 1, 'Escape'], ...Array.from({ length: 12 }, (_, i): Key => [`F${i + 1}`, 1, `F${i + 1}`]), ['Del', 2, 'Delete']],
+  [['`', 1, 'Backquote'], ...[...'1234567890'].map((n): Key => [n, 1, `Digit${n}`]), ['-', 1, 'Minus'], ['=', 1, 'Equal'], ['Back', 2, 'Backspace']],
+  [['Tab', 1.5, 'Tab'], ...letters('QWERTYUIOP'), ['[', 1, 'BracketLeft'], [']', 1, 'BracketRight'], ['\\', 1.5, 'Backslash']],
+  [['Caps', 1.75, 'CapsLock'], ...letters('ASDFGHJKL'), [';', 1, 'Semicolon'], ["'", 1, 'Quote'], ['Enter', 2.25, 'Enter']],
+  [['Shift', 2.25, 'ShiftLeft'], ...letters('ZXCVBNM'), [',', 1, 'Comma'], ['.', 1, 'Period'], ['/', 1, 'Slash'], ['Shift', 2.75, 'ShiftRight']],
+  [['Ctrl', 1.25, 'ControlLeft'], ['Fn', 1, ''], ['Win', 1.25, 'MetaLeft'], ['Alt', 1.25, 'AltLeft'], ['', 5.25, 'Space'], ['Alt', 1, 'AltRight'], ['Ctrl', 1, 'ControlRight'], ['←', 1, 'ArrowLeft'], ['↓', 1, 'ArrowDown'], ['→', 1, 'ArrowRight']],
+];
+const makers = [
+  ['ASUS ROG and TUF', 'Everything the firmware offers', 'Works today'],
+  ['Lenovo, HP, Dell, Alienware', 'Screen, battery health, microphone and sound today', 'Fans and graphics are being built'],
+  ['Acer, MSI, Razer, Gigabyte', 'Screen, battery health, microphone and sound today', 'Fans and graphics are being built'],
+  ['Linux', 'It starts, but has no window yet', 'Being built'],
+];
+---
+<Base name="Home" og="home" day={0.34} wind={0.46}
+  title="Skylight Control: fans, graphics and battery in one small panel"
+  description="A small, free and open source control panel for your laptop. Fan modes and curves, graphics, refresh rate, charge limit and keyboard light. Works on its own and with Skylight.">
+
+  <div class="panes" aria-hidden="true"><i></i><i></i></div>
+  <script is:inline>
+    (() => {
+      try {
+        if (sessionStorage.seen || scrollY > 10 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        sessionStorage.seen = 1;
+        document.querySelector('.panes').classList.add('open');
+      } catch {}
+    })();
+  </script>
+
+  <section class="hero" data-day="0.34" data-wind="0.46" data-panel="">
+    <h1><span class="name"><span>Skylight</span> <span>Control</span></span> <span class="what">Let some air&nbsp;in.</span></h1>
+    <div class="start">
+      <p>The fans, graphics, screen, battery and lights of your laptop, in one small panel. The one on this page is a working copy. Turn it to Turbo and hold on to something.</p>
+      <div class="row">
+        <a class="button" href={path('/download/')}>Download for Windows</a>
+        <a class="button quiet" href={path('/skylight/')}>With Skylight</a>
+      </div>
+      <p class="fine keysline">Press <kbd>4</kbd> for the panel, <kbd>5</kbd> for the next fan mode and <kbd>3</kbd> to mute, like M4, Fn + F5 and M3 on the laptop.</p>
+    </div>
+  </section>
+
+  <section class="scene" id="modes" data-day="0.3" data-wind="0.36" data-panel="mode">
+    <div class="stage">
+      <div class="fans" aria-hidden="true">
+        {['Processor fan', 'Graphics fan'].map((name) => (
+          <figure>
+            <svg viewBox="-100 -100 200 200"><circle r="97" /><g>{blades.map((a) => <path transform={`rotate(${a})`} d="M-7 -20 C6 -42 10 -66 -8 -90 A90 90 0 0 1 27 -86 C40 -62 30 -38 11 -17 Z" />)}</g><circle class="hub" r="24" /></svg>
+            <figcaption><b>2300</b> rpm<br />{name}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <h2>Quiet. Or&nbsp;not.</h2>
+      <div class="tell">
+        <p>Silent for a sleeping room, Balanced for the day, Turbo for a long render or a boss fight. On battery and plugged in, it remembers a mode for each.</p>
+        <div class="row"><button class="button" type="button" id="hear" aria-pressed="false">Hear the fans</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene wide" id="curve" data-day="0.42" data-wind="0.62">
+    <div class="stage">
+      <svg class="chart" role="group" aria-label="Fan curve. Eight points, one for every ten degrees."></svg>
+      <h2>Draw the&nbsp;wind.</h2>
+      <div class="tell">
+        <p>Drag the eight points. The hotter the laptop, the more air you let in. The app never goes below what the firmware wants, which is the shaded part.</p>
+        <label class="heat"><span>At <b id="heat-now">62°</b> the fans run at <b id="heat-fan">21%</b></span><input type="range" id="heat" min="30" max="100" value="62" /></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="graphics" data-day="0.16" data-wind="0.24" data-panel="gpu">
+    <div class="stage">
+      <div class="chips" aria-hidden="true" data-gpu="standard">
+        <figure><div>{Array.from({ length: 48 }, (_, i) => <i style={`--i:${(i * 7) % 48}`}></i>)}</div><figcaption>Processor</figcaption></figure>
+        <figure><div>{Array.from({ length: 48 }, (_, i) => <i style={`--i:${(i * 11) % 48}`}></i>)}</div><figcaption>Graphics card</figcaption></figure>
+      </div>
+      <h2>It asks&nbsp;first.</h2>
+      <div class="tell">
+        <p>Eco turns the graphics card off, and half the lights on this page. That can close apps, so the panel says what will happen and waits for your yes. Every time.</p>
+        <div class="row"><button class="button" type="button" id="eco">Switch to Eco</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="battery" data-day="0.3" data-wind="0.16" data-panel="limit">
+    <div class="tank" aria-hidden="true"></div>
+    <div class="stage">
+      <p class="percent"><b id="level">78</b>%</p>
+      <h2>Stops where you&nbsp;say.</h2>
+      <div class="tell">
+        <p>A battery that is always full gets old sooner. Pick 60 or 80% and the laptop holds it there, even when it is plugged in all day. The panel also tells how much of its first capacity is left.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="keys" data-day="0" data-wind="0.1" data-panel="keys">
+    <div class="stage">
+      <div class="board" aria-hidden="true" data-effect="Static" data-level="mid">
+        {board.map((row, y) => <div>{row.map(([label, wide, code], x) => <i data-code={code} style={`--w:${wide};--at:${x * 14 + y * 9}`}>{label}</i>)}</div>)}
+      </div>
+      <h2>Any colour you&nbsp;like.</h2>
+      <div class="tell">
+        <p>Four effects, ten colours or any other, and four levels of light. On a computer, type something.</p>
+        <div class="dots" role="group" aria-label="Colour">{colours.map(([name, c], i) => <button type="button" aria-label={name} aria-pressed={i === 5 ? 'true' : 'false'} data-colour={c} style={`--c:${c}`}></button>)}</div>
+        <div class="effects" role="group" aria-label="Effect">{effects.map((e, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-effect={e}>{e}</button>)}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene wide" id="together" data-day="0.5" data-wind="0.4">
+    <div class="stage">
+      <Together />
+      <h2>Better together.</h2>
+      <div class="tell">
+        <p>Press a key and a short message says what happened. Alone, it is Control’s own pill. With <a href="https://coppsary.github.io/skylight.website/">Skylight</a> open, the island takes it in, so there is one message in one place.</p>
+        <p class="fine">Needs {NEEDED}. <a href={path('/skylight/')}>How the two work together</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene wide" id="weight" data-day="0.2" data-wind="0.14">
+    <div class="stage">
+      <div class="megs" aria-hidden="true">{Array.from({ length: MEMORY.before }, () => <i></i>)}</div>
+      <h2><b id="megs">{MEMORY.open}</b>&nbsp;MB, all&nbsp;in.</h2>
+      <div class="tell">
+        <p>Each square is one megabyte. The version before took about {MEMORY.before} with its panel open. This one was written again in Rust, with no browser inside: about {MEMORY.open} with the panel open, and about {MEMORY.tray} while it waits in the tray.</p>
+        <p class="fine"><a href={path('/lightweight/')}>How it was measured</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="plain" id="laptops" data-day="0.42" data-wind="0.3">
+    <h2>Is it yours?</h2>
+    <table class="compare">
+      <thead><tr><th scope="col">Laptop</th><th scope="col">What you get</th><th scope="col">Where it is</th></tr></thead>
+      <tbody>{makers.map(([who, what, when]) => <tr><th scope="row">{who}</th><td data-of="You get">{what}</td><td data-of="Now">{when}</td></tr>)}</tbody>
+    </table>
+    <p>Every control was confirmed by hand on a {TESTED}. A control only appears if your laptop has it. <a href={path('/compatibility/')}>Look up your model</a></p>
+  </section>
+
+  <section class="last" data-day="1" data-wind="0.6">
+    <h2>Open the window.</h2>
+    <div class="start">
+      <p>One file of {FILE.mb}. It needs no administrator rights and nothing else, not even Skylight. If you have Armourless, its name until 0.1.2, it takes over your settings.</p>
+      <div class="row">
+        <a class="button" href={path('/download/')}><Icon name="download" size={20} />Download {VERSION}</a>
+        <a class="button quiet" href={REPO}>View the source code</a>
+      </div>
+      <p class="fine">Free and open source, for Windows 11 and Windows 10 from version 2004. Windows may warn you, because the setup is not signed. The <a href={path('/download/')}>download page</a> tells how to check the file.</p>
+    </div>
+  </section>
+
+  <Panel />
+  <script>import '../scenes/home';</script>
+</Base>
