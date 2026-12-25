@@ -25,7 +25,7 @@ export const SKYLIGHT = 'https://coppsary.github.io/skylight.website/';
 export const NEEDED = 'Skylight 0.8.6 or newer';
 /** The first versions of both apps that show messages in the island, such as '0.9.0'.
  *  Fill both in when they are out. Until then the site says that they are still to come. */
-export const MESSAGES = { skylight: '', control: '' };
+export const MESSAGES = { skylight: '0.8.7', control: '0.2.1' };
 export const MESSAGES_NEED = MESSAGES.skylight && MESSAGES.control
   ? `Messages in the island need Skylight ${MESSAGES.skylight} and Skylight Control ${MESSAGES.control}, or newer.`
   : 'Messages in the island come with the next versions of both apps.';

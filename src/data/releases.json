@@ -1,5 +1,17 @@
 [
   {
+    "tag": "v0.2.1",
+    "name": "Skylight Control 0.2.1",
+    "date": "2026-12-25T10:07:33Z",
+    "url": "https://github.com/COPPSARY/skylight-control/releases/tag/v0.2.1",
+    "body": "**New**\n- Messages can show in the island of Skylight: fan mode, microphone, brightness, refresh rate and what the charger changed. Before, they were a second pill below it. This needs a version of Skylight after 0.8.6 that takes messages. Until then, the pill stays.\n\n**Better**\n- New guides for [Windows](https://github.com/COPPSARY/skylight-control/blob/v0.2.1/docs/windows.md), for [daily use](https://github.com/COPPSARY/skylight-control/blob/v0.2.1/docs/guide.md) and for [Skylight](https://github.com/COPPSARY/skylight-control/blob/v0.2.1/docs/skylight.md), and a [new website](https://coppsary.github.io/skylight-control.website/).\n\n**Update**\n- With 0.2.0, or Armourless 0.1.1 or later, choose Update in the panel. Or open the setup below. Your settings are kept.\n- The card on the island works with Skylight 0.8.6. In Skylight Control, turn on Show in Skylight, then switch it on in Skylight under Plugins.\n\n**Before you install**\n- For Windows 11, and Windows 10 from version 2004, on 64-bit Intel and AMD processors. Linux is being built. There is no version for macOS.\n- Fans, graphics mode, charge limit and keyboard light work on ASUS ROG and TUF laptops for now. Other makers are being built.\n- The setup is not signed for Windows, so SmartScreen may warn you. Compare the checksum, then choose More info and Run anyway.\n- The controls were confirmed by hand on a ROG Zephyrus M16 GU604VI with 0.1.2. Not every change the rewritten program makes has been tried on it again. If something is off, please [report it](https://github.com/COPPSARY/skylight-control/issues).\n\nSHA-256 of `SkylightControlSetup.exe`:\n`0c7663da0c38908ea43ebed9cf91d64f463fc472e2c29f58eed828617bcd4853`\n",
+    "file": {
+      "name": "SkylightControlSetup.exe",
+      "size": 2075565,
+      "sha256": "0c7663da0c38908ea43ebed9cf91d64f463fc472e2c29f58eed828617bcd4853"
+    }
+  },
+  {
     "tag": "v0.2.0",
     "name": "Skylight Control 0.2.0",
     "date": "2026-12-25T08:50:20Z",
