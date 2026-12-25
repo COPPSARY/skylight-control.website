@@ -1,0 +1,119 @@
+# Builds and tests the site. On main it then publishes it, looks at the result,
+# and opens an issue if something went wrong.
+name: Publish the site
+
+on:
+  push:
+    branches: [main]
+  # Builds and tests only.
+  pull_request:
+  workflow_dispatch:
+  # Once a day, so a new release of the app shows up by itself.
+  schedule:
+    - cron: '17 5 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run releases
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - name: Use the site like a visitor
+        run: |
+          npm run preview -- --port 4322 > preview.log 2>&1 &
+          curl -sf --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:4322/skylight-control.website/ || { cat preview.log; exit 1; }
+          npm run e2e
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failed-tests
+          path: .shots/
+          include-hidden-files: true
+          if-no-files-found: ignore
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    outputs:
+      address: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5
+
+  verify:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/live.mjs "$ADDRESS" "$GITHUB_RUN_ID"
+        env:
+          ADDRESS: ${{ needs.publish.outputs.address }}
+
+  report:
+    # A run that was replaced by a newer one is no failure.
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+    needs: [build, publish, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: The website could not be published
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Find the open issue
+        id: issue
+        run: echo "number=$(gh issue list --state open --limit 1000 --json number,title,author --jq 'map(select(.author.login == "app/github-actions" and .title == env.TITLE))[0].number // empty')" >> "$GITHUB_OUTPUT"
+      - name: Say that it failed
+        if: contains(needs.*.result, 'failure')
+        env:
+          NUMBER: ${{ steps.issue.outputs.number }}
+        run: |
+          text="[This run]($RUN) failed. Visitors may still see the site as it was before. The README says what a release of the app needs."
+          if [ -n "$NUMBER" ]; then gh issue comment "$NUMBER" --body "$text"; else gh issue create --title "$TITLE" --body "$text"; fi
+      - name: Say that it works again
+        if: needs.verify.result == 'success' && steps.issue.outputs.number
+        env:
+          NUMBER: ${{ steps.issue.outputs.number }}
+        run: gh issue close "$NUMBER" --comment "[This run]($RUN) published it."
